@@ -1,0 +1,23 @@
+=== Summary Statistics ===
+Generation Time: 2026-11-11 11:52:41
+Total Levels: 1
+Total Nodes: 12
+Total Tokens: 3230
+Average Tokens per Level: 3230.00
+Average Nodes per Level: 12.00
+
+=== Model Configuration ===
+Window Size: 2
+Max Worker Threads: 8
+Initial Text Chunks: 23
+
+=== Level Details ===
+
+Level 0:
+  Node Count: 12
+  Total Tokens: 3230
+  Average Tokens per Node: 269.17
+  Min Tokens: 40
+  Max Tokens: 426
+  Total Characters: 16055
+  Average Characters per Node: 1337.92

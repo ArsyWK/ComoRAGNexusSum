@@ -235,7 +235,11 @@ def get_gold_answers(samples):
         elif 'obj' in sample:
             gold_ans = set([sample['obj']] + [sample['possible_answers']] + [sample['o_wiki_title']] + [sample['o_aliases']])
             gold_ans = list(gold_ans)
-        assert gold_ans is not None
+
+        # No reference answer supplied (e.g. chatbot / live question): use empty set
+        if gold_ans is None:
+            gold_ans = []
+
         if isinstance(gold_ans, str):
             gold_ans = [gold_ans]
         assert isinstance(gold_ans, list)
@@ -244,3 +248,24 @@ def get_gold_answers(samples):
             gold_ans.update(sample['answer_aliases'])
         gold_answers.append(gold_ans)
     return gold_answers
+
+# def get_gold_answers(samples):
+#     gold_answers = []
+#     for sample in samples:
+#         gold_ans = None
+#         if 'answer' in sample or 'golden_answers' in sample:
+#             gold_ans = sample['answer'] if 'answer' in sample else sample['golden_answers']
+#         elif 'reference' in sample:
+#             gold_ans = sample['reference']
+#         elif 'obj' in sample:
+#             gold_ans = set([sample['obj']] + [sample['possible_answers']] + [sample['o_wiki_title']] + [sample['o_aliases']])
+#             gold_ans = list(gold_ans)
+#         assert gold_ans is not None
+#         if isinstance(gold_ans, str):
+#             gold_ans = [gold_ans]
+#         assert isinstance(gold_ans, list)
+#         gold_ans = set(gold_ans)
+#         if 'answer_aliases' in sample:
+#             gold_ans.update(sample['answer_aliases'])
+#         gold_answers.append(gold_ans)
+#     return gold_answers

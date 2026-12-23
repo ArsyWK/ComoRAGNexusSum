@@ -1,8 +1,8 @@
 import json
 import os
 from pathlib import Path
-txt_file_path = "./dataset/laskar_pelangi/laskar_pelangi_1/85jkr_harrypotter_1.txt"
-output_corpus_path = "./dataset/laskar_pelangi/laskar_pelangi_1/corpus.jsonl"
+txt_file_path = "./dataset/deerslayer/deerslayer_1/deerslayer_ch1-2_original.txt"
+output_corpus_path = "./dataset/deerslayer/deerslayer_1/corpus.jsonl"
 
 
 def create_corpus_from_txt(txt_path, output_path, chunk_size_words=200):
@@ -25,12 +25,13 @@ def create_corpus_from_txt(txt_path, output_path, chunk_size_words=200):
             chunk_text = " ".join(current_chunk)
 
             first_sentence = chunk_text.split('.')[0][:50].strip()
+            title = first_sentence.replace(",", "").replace('"', "").strip()
 
             corpus_entries.append({
                 "id": chunk_idx,
                 "doc_id": chunk_idx + 1,
-                "title": f'"{first_sentence}"',
-                "contents": f'"{chunk_text}"'
+                "title": title,
+                "contents": f'{title},{chunk_text}'
             })
 
             chunk_idx += 1
@@ -41,11 +42,12 @@ def create_corpus_from_txt(txt_path, output_path, chunk_size_words=200):
     if current_chunk:
         chunk_text = " ".join(current_chunk)
         first_sentence = chunk_text.split('.')[0][:50].strip()
+        title = first_sentence.replace(",", "").replace('"', "").strip()
         corpus_entries.append({
             "id": chunk_idx,
             "doc_id": chunk_idx + 1,
-            "title": f'"{first_sentence}"',
-            "contents": f'"{chunk_text}"'
+            "title": title,
+            "contents": f'{title},{chunk_text}'
         })
 
 

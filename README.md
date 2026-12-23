@@ -1,60 +1,17 @@
-<h1 align="center">ComoRAG: A Cognitive-Inspired Memory-Organized RAG for Stateful Long Narrative Reasoning</h1>
+<h1 align="center">COMORAG TO NEXUSSUM: REFINING MEMORY-ORGANIZED RAG INTO COHERENT LONG NARRATIVE SUMMARIES</h1>
 <div align="center">
-
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/) [![CUDA](https://img.shields.io/badge/CUDA-12.x-green)](https://developer.nvidia.com/cuda-zone) [![Platform](https://img.shields.io/badge/Platform-Linux-lightgrey)](https://kernel.org/) [![RAG](https://img.shields.io/badge/RAG-Graph%20Memory-orange)](#project-introduction) [![LLM](https://img.shields.io/badge/LLM-OpenAI%2FvLLM-purple)](#main-modules) [![Status](https://img.shields.io/badge/Status-Active-success)](#) [![arXiv](https://img.shields.io/badge/arXiv-2508.10419-b31b1b.svg)](https://arxiv.org/abs/2508.10419) [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![DeepWiki](https://img.shields.io/badge/DeepWiki-ComoRAG-purple)](https://deepwiki.com/EternityJune25/ComoRAG)
-
-[English](README.md) | [中文](README_zh.md)
-
 </div>
 
-<p align="center">
-  <img src="assert/img/overview.png" alt="ComoRAG Overview" width="100%">
-</p>
-
-## 📖 Paper Information
-
-This is the **official implementation** of the paper:
-
-**[ComoRAG: A Cognitive-Inspired Memory-Organized RAG for Stateful Long Narrative Reasoning](https://arxiv.org/abs/2508.10419)**
-
-
-**Citation:**
-```bibtex
-@article{wang2025comorag,
-  title={ComoRAG: A Cognitive-Inspired Memory-Organized RAG for Stateful Long Narrative Reasoning},
-  author={Wang, Juyuan and Zhao, Rongchen and Wei, Wei and Wang, Yufeng and Yu, Mo and Zhou, Jie and Xu, Jin and Xu, Liyan},
-  journal={arXiv preprint arXiv:2508.10419},
-  year={2025}
-}
-```
-
----
-
 ## Project Introduction
-ComoRAG is a retrieval-augmented generation (RAG) framework designed for long-document and multi-document tasks, including question answering, information extraction, and knowledge graph construction. It integrates large language models, embedding techniques, graph-based reasoning, and evaluation methodologies, making it suitable for both academic research and real-world applications.
+Long narratives such as novels are hard for Large Language Models: context windows are limited, information in the middle of long inputs gets lost, and characters and events must be tracked across chapters. Conventional RAG is stateless and single-step, so it struggles with questions that need global reasoning.
 
-🔥 What makes ComoRAG different?
+This project implements and adapts **ComoRAG**, a RAG framework with three-layer memory, and integrates **NexusSum**, a hierarchical multi-agent summarizer, into the *Try Answer* phase of ComoRAG's metacognitive loop. Both outputs are evaluated against BookSum reference summaries.
 
-Narrative comprehension on long stories and novels is hard due to intricate plotlines and evolving character/entity relations. LLMs struggle with extended context and cost, so retrieval stays crucial. However, classic RAG is often stateless and single-step, missing the dynamic nature of long-range, interconnected reasoning.
-
-ComoRAG takes a cognition-inspired approach: narrative reasoning is not one-shot, but a dynamic, evolving interplay between new evidence acquisition and consolidation of past knowledge — analogous to memory processes in the brain. 🧠
-
-- 🔁 Iterative Reasoning Cycles: When hitting an impasse, ComoRAG launches cycles that interact with a dynamic memory workspace.
-- 🕵️ Probing Queries: Each cycle generates targeted probes to explore new evidence paths.
-- 🧳 Global Memory Pool: Newly retrieved evidence is integrated into a shared memory pool to progressively build coherent context for the query.
-
-🚀 Benchmarks & Gains: On four challenging long-context narrative benchmarks (200K+ tokens), ComoRAG outperforms strong RAG baselines with consistent relative gains up to 11% over the strongest baseline. It particularly shines on complex queries requiring global comprehension, enabling principled, cognitively motivated, stateful retrieval-based reasoning. 📈
-
-Key idea in one line: Reason → Probe → Retrieve → Consolidate → Resolve. 🧩
-
----
 
 ## Key Features ✨
-- 🧠 Support for various LLMs and local/remote embedding models
-- 🕸️ Graph-augmented retrieval and reasoning
-- 🔧 Flexible data preprocessing and chunking
-- 📊 Multiple evaluation metrics (F1, EM, etc.)
-- 🧱 Modular and extensible design
+- 🧠 Three-layer memory: veridical (OpenIE knowledge graph), semantic (UMAP–GMM hierarchical clustering), and episodic (chronological timeline summaries)
+- 🤝 Zero-shot NexusSum pipeline: dialogue-to-narrative preprocessing, narrative summarization, and iterative compression
+- 📊 Multiple evaluation metrics (ROUGE-1, ROUGE-2, ROUGE-L, BERTScore), each with precision, recall, and F1
 
 ---
 
@@ -63,9 +20,7 @@ Key idea in one line: Reason → Probe → Retrieve → Consolidate → Resolve.
 ComoRAG/
 ├── main_openai.py                       # Main program using OpenAI API
 ├── main_vllm.py                         # Main program using local vLLM server
-├── script/                              # Data processing and evaluation scripts
-│   ├── chunk_doc_corpus.py              # Document chunking script
-│   └── eval_qa.py                       # QA evaluation script
+├── script                              # Data processing and evaluation scripts
 ├── dataset/                             # Dataset directory
 │   └── ...
 ├── src/comorag/                        # Core code
@@ -77,99 +32,41 @@ ComoRAG/
 │   ├── information_extraction/          # Information extraction
 │   └── rerank.py, embedding_store.py    # Other core modules
 ├── requirements.txt                     # Dependencies
-└── README.md                            # Project documentation
+├── README.md                            # Project documentation
+├── tocorpus.py                          # Converting raw text into json structured as prerequisite for chunk_doc_corpus.py
+├── pdfTotext.py                         # Raw pdf into text with punctuation and whitespace removal
+├── chunk_doc_corpus.py              # Document chunking script
+└── eval_qa.py                       # QA evaluation script
 ```
 
 ---
-
-## Installation & Environment 🛠️
-1. 🐍 **Python version**: Python 3.10 or above recommended
-2. 📦 **Install dependencies**:
-```bash
-pip install -r requirements.txt
-```
-3. 🔑 **Environment variables**: Set your OpenAI API Key or local LLM/embedding paths as needed
-4. ⚙️ **GPU (optional but recommended)**: CUDA 12.x supported by many dependencies in requirements.txt
-
----
-
 ## Data Preparation & Format 📄
-- 📚 **Corpus file corpus.jsonl**: Each line is a document, with fields like `id`, `doc_id`, `title`, `contents`
-- ❓ **QA file qas.jsonl**: Each line is a question, with fields like `id`, `question`, `golden_answers`
+- 📚 **Corpora** (English, from BookSum):
 
-Example:
+| Book | Segments |
+|---|---|
+| The Deerslayer | 6 |
+| The Prince | 4,072 |
 
-corpus.jsonl:
-```json
-{"id": 0, "doc_id": 1, "title": "...", "contents": "..."}
-```
-qas.jsonl:
-```json
-{"id": "1", "question": "...", "golden_answers": ["..."]}
-```
-
----
-
+- 📝 **Reference summaries**: BookSum summaries, paired with each document
 ## Quick Start ⚡
 
-### Method 1: Using OpenAI API (main_openai.py) 🚀
+### Requirements
+- Docker (experiments ran on Debian Trixie)
+- GPU: **RTX3050 16gb**
+- Python: **3.10+**
 
-1. Configure dataset path and model parameters in the script:
-```python
-config = BaseConfig(
-    llm_base_url='https://api.example.com/v1',  # OpenAI API
-    llm_name='gpt-4o-mini',
-    dataset='cinderella',
-    embedding_model_name='/path/to/your/embedding/model',
-    embedding_batch_size=32,
-    need_cluster=True,  # Enable Semantic/Episodic enhancement
-    output_dir='result/cinderella',
-    save_dir='outputs/cinderella',
-    max_meta_loop_max_iterations=5,
-    is_mc=False,  # Multiple-choice?
-    max_tokens_ver=2000,  # Veridical layer tokens
-    max_tokens_sem=2000,  # Semantic layer tokens
-    max_tokens_epi=2000   # Episodic layer tokens
-)
-```
-2. Run the main program ▶️:
+
+### 1. Start the inference server
+The project uses an OpenAI-compatible vLLM server.
 ```bash
-python main_openai.py
-```
-
-### Method 2: Using Local vLLM Server (main_vllm.py) ⚡
-
-#### 1. Start vLLM Server 🚀
-
-First, start the vLLM OpenAI-compatible API server:
-
-```bash
-# Method 1: Using vllm serve command
 vllm serve /path/to/your/model \
   --tensor-parallel-size 1 \
   --max-model-len 4096 \
   --gpu-memory-utilization 0.95
-
-# Method 2: Using python -m vllm.entrypoints.openai.api_server
-python -m vllm.entrypoints.openai.api_server \
-  --model /path/to/your/model \
-  --served-model-name your-model-name \
-  --tensor-parallel-size 1 \
-  --max-model-len 32768 \
-  --dtype auto
 ```
-
-**Parameter descriptions:**
-- `--model`: Model path (e.g., `/path/to/your/model`)
-- `--tensor-parallel-size`: Number of GPU parallel processes
-- `--max-model-len`: Maximum model length
-- `--gpu-memory-utilization`: GPU memory utilization rate
-
-#### 2. Configure main_vllm.py 📝
-
-Modify the configuration in `main_vllm.py`:
-
-```python
+### 2. Configure main_vllm.py
+```
 # vLLM server configuration
 vllm_base_url = 'http://localhost:8000/v1'  # vLLM server address
 served_model_name = '/path/to/your/model'    # Model path
@@ -191,93 +88,43 @@ config = BaseConfig(
     max_tokens_epi=2000
 )
 ```
-
-#### 3. Run the Program ▶️
-
-```bash
+### 3. run program
+```
 python main_vllm.py
 ```
 
-#### 4. Check Server Status 🔍
+## Results 📈
+F1 scores (×100):
 
-Ensure the vLLM server is running properly:
+| Book | System | ROUGE-1 | ROUGE-2 | ROUGE-L | BERTScore |
+|---|---|---|---|---|---|
+| The Prince | ComoRAG | 31.78 | 8.09 | 16.53 | 83.73 |
+| The Prince | NexusSum | 27.19 | 3.54 | 15.79 | 83.60 |
+| The Deerslayer | ComoRAG | 22.91 | 5.46 | 13.98 | 79.68 |
+| The Deerslayer | NexusSum | 22.34 | 4.78 | 12.45 | 80.87 |
 
-```bash
-# Check if port is occupied
-netstat -tlnp | grep 8000
+Neither system is a clear winner. On The Prince, ComoRAG's output is about 3.6× the reference length (ROUGE-1 recall 72.82, precision 20.33), while NexusSum's is about 1.2× (recall 30.10, precision 24.80). Its ROUGE lead there is largely explained by length.
 
-# Test API connection
-curl http://localhost:8000/v1/models
-```
-
-### Comparison of Two Methods 📊
-
-| Feature | OpenAI API (main.py) | vLLM Local (main_vllm.py) |
-|---------|---------------------|---------------------------|
-| Cost | Pay per token | One-time model download |
-| Speed | Network latency | Local inference, faster |
-| Privacy | Data sent to cloud | Completely local processing |
-| Setup | Simple, just API key | Requires GPU and model files |
-| Stability | Network dependent | Local control |
-
-3. 📁 Results will be saved under `result/<dataset>/<subset>/`
-
----
-
-## Main Modules
-- 🏛️ `ComoRAG.py`: The main class, responsible for retrieval, graph construction, reasoning, and QA
-- 🧰 `utils/`: Configuration, logging, embedding, clustering, summarization, memory, agents, and other utilities
-- 🧲 `embedding_model/`: Embedding model adaptation and loading
-- 🤖 `llm/`: LLM adaptation
-- 🗒️ `prompts/`: Prompt template management
-- 📦 `embedding_store.py`: Embedding vector storage and retrieval
-
----
-
-## Data Processing & Evaluation Scripts 🧪
-- ✂️ `script/chunk_doc_corpus.py`: Document chunking, supports token/word/sentence/recursive methods
-- 📈 `script/eval_qa.py`: Automatic QA result evaluation, supports EM, F1, and other metrics
-
-Example usage:
-
-Chunking documents ✂️:
-```bash
-python script/chunk_doc_corpus.py \
-  --input_path dataset/<name>/<subset>/corpus.jsonl \
-  --output_path dataset/<name>/<subset>/corpus_chunked.jsonl \
-  --chunk_by token \
-  --chunk_size 512 \
-  --tokenizer_name_or_path /path/to/your/tokenizer
-```
-
-Evaluate QA results 📊:
-```bash
-python script/eval_qa.py /path/to/result/<dataset>/<subset>
-```
-This produces files like ``details`、`results.json`, etc.
-
----
+Indexing produced knowledge graphs of up to 7,086 nodes and 120,874 edges.
 
 ## Known Issues & TODO 📝
 
 ### 🔧 Current Issues
-- [ ] **Remote Embedding Model Tokenizer Issue**: When using remote vLLM-deployed embedding models, fails due to missing local model files. Need to support local tokenizer for remote embedding models.
+- [ ] **Small sample**: two books, one summary per system, so no variance estimate or significance test
+- [ ] **Length confound**: output lengths are not controlled
+- [ ] **Coverage mismatch**: Deerslayer chapters and reference may not align, likely lowering recall
+- [ ] **Limited metrics**: coherence, faithfulness, and plot coverage are not measured
 
 ### 🚀 Planned Features
-- [ ] Support for more embedding model providers (Azure OpenAI, etc.)
+- [ ] Evaluate on the full BookSum dataset (Wilcoxon signed-rank test with Bonferroni and Holm corrections)
+- [ ] Length-controlled comparison
+- [ ] Human evaluation and SummEval dimensions
+- [ ] Fine-tuning or prompt optimization for NexusSum
 
----
-
-## Contact & Contribution 🤝
-For questions or suggestions, feel free to submit an Issue or PR.
-
----
-
-## Acknowledgement 🙏
-We refer to the repository of [HippoRAG](https://github.com/OSU-NLP-Group/HippoRAG) as a skeleton code.
-
----
-
-## Star History ⭐
-
-[![Star History Chart](https://api.star-history.com/svg?repos=EternityJune25/ComoRAG&type=Date)](https://star-history.com/#EternityJune25/ComoRAG&Date)
+## References 📚
+- [ComoRAG](https://arxiv.org/abs/2508.10419)
+- [NexusSum](https://arxiv.org/abs/2505.24575)
+- [BookSum](https://arxiv.org/abs/2105.08209)
+- [BERTScore](https://arxiv.org/abs/1904.09675)
+- [SummEval](https://arxiv.org/abs/2007.12626)
+- [Lost in the Middle](https://arxiv.org/abs/2307.03172)

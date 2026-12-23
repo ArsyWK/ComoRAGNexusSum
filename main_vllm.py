@@ -59,25 +59,25 @@ def main():
     os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")
 
 
-    base_path = './dataset/laskar_pelangi'
+    base_path = './dataset/deerslayer'
     dataset_dirs = [d for d in os.listdir(base_path) if os.path.isdir(os.path.join(base_path, d))]
     dataset_dirs.sort()
     dataset_paths = [os.path.join(base_path, d) for d in dataset_dirs]
 
     
-    vllm_base_url = 'http://192.168.0.105:8000/v1'
+    vllm_base_url = 'http://100.90.50.117:8000/v1'
     served_model_name = 'BAAI/bge-m3'
 
     config = BaseConfig(
         llm_base_url=vllm_base_url,
         llm_name="qwen-instruct",
         llm_api_key=os.environ["OPENAI_API_KEY"],
-        dataset='laskar_pelangi',
+        dataset='deerslayer',
         embedding_model_name=served_model_name,
         embedding_batch_size=4,
         need_cluster=True,
-        output_dir='result/laskar_pelangi_vllm',
-        save_dir='outputs/laskar_pelangi_vllm',
+        output_dir='result/Deerslayer_vllm',
+        save_dir='outputs/Deerslayer_vllm',
         max_meta_loop_max_iterations=5,
         is_mc=False,
         max_tokens_ver=2000,

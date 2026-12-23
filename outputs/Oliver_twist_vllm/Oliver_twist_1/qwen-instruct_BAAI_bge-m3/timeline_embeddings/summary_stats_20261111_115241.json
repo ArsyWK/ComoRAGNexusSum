@@ -1,0 +1,25 @@
+{
+  "total_levels": 1,
+  "levels": [
+    {
+      "level": 0,
+      "node_count": 12,
+      "total_tokens": 3230,
+      "avg_tokens_per_node": 269.1666666666667,
+      "min_tokens": 40,
+      "max_tokens": 426,
+      "total_chars": 16055,
+      "avg_chars_per_node": 1337.9166666666667
+    }
+  ],
+  "total_tokens": 3230,
+  "total_nodes": 12,
+  "timestamp": "2026-11-11 11:52:41",
+  "model_info": {
+    "window_size": 2,
+    "max_workers": 8,
+    "total_chunks": 23
+  },
+  "avg_tokens_per_level": 3230.0,
+  "avg_nodes_per_level": 12.0
+}
